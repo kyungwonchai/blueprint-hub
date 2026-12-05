@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BlueprintHub 2026 — AI-Native 3D Web, Liquid Glass & 40-Theme Design System</title>
+  <meta name="description" content="2026 AI-Native Component & Blueprint Studio — 40 White/Dark Themes, WebGL2 3D Shaders, 16 Pro Design Tools, 20 Live GPU Demos & 140+ UI Controls." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238b5cf6'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #05060b;
+      --surface: rgba(12, 14, 24, 0.62);
+      --surface-strong: rgba(13, 16, 28, 0.82);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-hover: rgba(139, 92, 246, 0.55);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #8b5cf6;
+      --accent2: #06b6d4;
+      --accent3: #ec4899;
+      --code-bg: #070912;
+      --code-text: #a5f3fc;
+      --shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.72);
+      --spec: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    html.light {
+      --bg: #f6f8fc;
+      --surface: rgba(255, 255, 255, 0.74);
+      --surface-strong: rgba(255, 255, 255, 0.9);
+      --border: rgba(15, 23, 42, 0.1);
+      --border-hover: rgba(37, 99, 235, 0.45);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0071e3;
+      --accent2: #635bff;
+      --accent3: #db2777;
+      --code-bg: #0f172a;
+      --code-text: #7dd3fc;
+      --shadow: 0 20px 50px -15px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --spec: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+    body {
+      font-family: 'Pretendard', 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.45s cubic-bezier(0.16, 1, 0.3, 1), color 0.35s ease;
+    }
+
+    /* Fullscreen Interactive WebGL2 Fluid Canvas */
+    #fluid-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      display: block;
+      touch-action: pan-y;
+    }
+
+    /* Architectural Micro-Grid Overlay */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 40%, transparent 100%);
+    }
+    html.light .grid-overlay {
+      background-image: radial-gradient(rgba(15,23,42,0.07) 1px, transparent 1px);
+    }
+
+    .page {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .interactive, a, button, pre, code, input {
+      pointer-events: auto;
+    }
+
+    /* Floating Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 20px 10px;
+      pointer-events: auto;
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 24px rgba(139, 92, 246, 0.45), inset 0 1px 0 rgba(255,255,255,0.45);
+    }
+    .brand-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: var(--accent);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      min-height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .pill-btn:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+    }
+    .pill-btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 8px 24px -6px rgba(139, 92, 246, 0.55);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 56px 0 48px;
+      gap: 24px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      box-shadow: var(--spec), var(--shadow);
+      backdrop-filter: blur(20px);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 12px #10b981;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 6.4vw, 5.1rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.07;
+      max-width: 980px;
+      text-shadow: 0 12px 48px rgba(0, 0, 0, 0.28);
+    }
+    html.light .hero h1 {
+      text-shadow: 0 4px 24px rgba(255, 255, 255, 0.9);
+    }
+    .grad-text {
+      background: linear-gradient(125deg, var(--accent) 0%, var(--accent3) 48%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-sub {
+      max-width: 720px;
+      font-size: clamp(0.95rem, 1.8vw, 1.18rem);
+      line-height: 1.65;
+      color: var(--muted);
+      font-weight: 500;
+      padding: 12px 20px;
+      border-radius: 20px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .btn-lg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 14px 24px;
+      min-height: 50px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      color: var(--text);
+      backdrop-filter: blur(22px);
+      box-shadow: var(--spec), var(--shadow);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .btn-lg:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-hover);
+    }
+    .btn-lg.cta-glow {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent3) 55%, var(--accent2) 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 14px 36px -6px rgba(139, 92, 246, 0.55);
+    }
+
+    /* Fluid HUD Dock */
+    .fluid-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 20px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(22px);
+      box-shadow: var(--spec), var(--shadow);
+      margin-top: 8px;
+    }
+    .hud-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding-right: 4px;
+    }
+    .palette-chip {
+      padding: 6px 12px;
+      min-height: 34px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .palette-chip.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    /* Metric Strip */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      width: 100%;
+      max-width: 920px;
+      margin-top: 12px;
+    }
+    .metric-card {
+      padding: 16px;
+      border-radius: 20px;
+      background: var(--surface);
+      backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid var(--border);
+      box-shadow: var(--spec), var(--shadow);
+      text-align: center;
+    }
+    .metric-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 24px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .metric-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Sections */
+    section.block {
+      padding: 56px 0;
+    }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .sec-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 6px;
+    }
+    .sec-title {
+      font-size: clamp(1.6rem, 3.2vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    /* Glass Cards */
+    .glass-card {
+      border-radius: 26px;
+      background: var(--surface-strong);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid var(--border);
+      box-shadow: var(--spec), var(--shadow);
+      padding: 24px;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease;
+    }
+    .glass-card:hover {
+      border-color: var(--border-hover);
+    }
+
+    /* Install Terminal Grid */
+    .os-tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 16px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+    }
+    .os-tab {
+      padding: 8px 16px;
+      min-height: 38px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .os-tab.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #ffffff;
+      box-shadow: 0 6px 18px -4px rgba(139, 92, 246, 0.45);
+    }
+
+    .install-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 960px) {
+      .install-grid { grid-template-columns: 1fr; }
+    }
+    .os-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .os-title {
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .os-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.14);
+      color: var(--accent2);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+    .cmd-item {
+      margin-bottom: 16px;
+    }
+    .cmd-item:last-child { margin-bottom: 0; }
+    .cmd-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .cmd-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .cmd-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(139, 92, 246, 0.18);
+      color: var(--accent);
+      margin-right: 6px;
+    }
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      min-height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+    .copy-btn:hover {
+      border-color: var(--accent2);
+      color: var(--accent2);
+    }
+    .copy-btn.copied {
+      background: #10b981;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+    pre.cmd-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 13px 15px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      user-select: all;
+    }
+
+    /* Bento Features */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 980px) {
+      .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .bento-grid { grid-template-columns: 1fr; }
+    }
+    .bento-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .bento-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(6,182,212,0.18));
+      border: 1px solid var(--border);
+    }
+    .bento-card h3 {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .bento-card p {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .mini-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* Theme Showcase Strip */
+    .swatch-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .swatch-pill {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+    }
+    .swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(128,128,128,0.25);
+    }
+
+    footer {
+      margin-top: 32px;
+      padding: 28px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      pointer-events: auto;
+    }
+    footer a {
+      color: var(--accent2);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <!-- Real-time WebGL2 Eulerian Navier-Stokes Fluid Canvas -->
+  <canvas id="fluid-canvas"></canvas>
+  <div class="grid-overlay"></div>
+
+  <div class="page">
+    <!-- Top Floating Glass Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#top" class="brand">
+          <div class="brand-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+          </div>
+          <span>Blueprint<span style="color:var(--accent)">Hub</span></span>
+          <span class="brand-tag">2026 FLUID EDITION</span>
+        </a>
+
+        <div class="nav-actions">
+          <button id="theme-toggle" class="pill-btn" type="button" title="화이트 / 다크 모드 전환">
+            <span id="theme-icon">☀️</span>
+            <span id="theme-label">화이트 모드</span>
+          </button>
+          <a href="#install" class="pill-btn">⚡ 설치 · 다운로드</a>
+          <a href="https://github.com/kyungwonchai/blueprint-hub" target="_blank" rel="noreferrer" class="pill-btn primary">
+            GitHub 저장소 ↗
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <main id="top" class="container">
+      <section class="hero">
+        <div class="hero-badge interactive">
+          <span class="pulse-dot"></span>
+          <span>마우스를 움직이거나 화면을 스와이프해 실시간 WebGL2 유체 역학을 체험하세요</span>
+        </div>
+
+        <h1>
+          AI 시대의 <span class="grad-text">3D 웹 · 디자인 스튜디오</span><br />
+          BlueprintHub 2026
+        </h1>
+
+        <p class="hero-sub interactive">
+          <strong>화이트 포슬린 20종 + 다크 옵시디언 20종</strong> 총 40개 라이브 디자인 시스템,
+          <strong>WebGL2 GLSL 3D 셰이더 랩</strong>, <strong>16종 디자인 스튜디오 PRO 툴</strong>,
+          <strong>20종 라이브 GPU 전시장</strong>, <strong>140+ 상용급 컴포넌트</strong>를 단일 저장소에 담았습니다.
+        </p>
+
+        <div class="hero-cta">
+          <a href="#install" class="btn-lg cta-glow">
+            <span>🚀 curl / Git 원클릭 내려받기</span>
+          </a>
+          <a href="https://github.com/kyungwonchai/blueprint-hub/archive/refs/heads/master.zip" class="btn-lg">
+            <span>📦 ZIP 즉시 다운로드</span>
+          </a>
+          <button id="burst-btn" class="btn-lg" type="button">
+            <span>💥 유체 소용돌이 폭발</span>
+          </button>
+        </div>
+
+        <!-- Fluid Engine Controls HUD -->
+        <div class="fluid-hud interactive">
+          <span class="hud-label" id="fps-badge">WebGL2 FLUID · 60 FPS</span>
+          <button class="palette-chip active" data-palette="cyber" type="button">🌌 사이버 네온</button>
+          <button class="palette-chip" data-palette="gold" type="button">✨ 아트리스트 골드</button>
+          <button class="palette-chip" data-palette="aurora" type="button">🌊 오로라 플라즈마</button>
+          <button class="palette-chip" data-palette="porcelain" type="button">🎨 포슬린 수채화</button>
+        </div>
+
+        <div class="metrics interactive">
+          <div class="metric-card">
+            <div class="metric-val">40</div>
+            <div class="metric-lbl">화이트 20 + 다크 20 테마</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">16</div>
+            <div class="metric-lbl">2026 디자인 스튜디오 툴</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">5 + 20</div>
+            <div class="metric-lbl">3D 셰이더 랩 & 라이브 전시</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">140+</div>
+            <div class="metric-lbl">실전 React 19 컴포넌트</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INSTALL & DOWNLOAD COMMANDS (Windows / Linux / curl / Git) -->
+      <section id="install" class="block">
+        <div class="sec-head">
+          <div>
+            <div class="sec-eyebrow">QUICK START · ZERO FRICTION</div>
+            <h2 class="sec-title">Windows · Linux 통째로 내려받기 & 실행</h2>
+          </div>
+          <div class="os-tabs interactive">
+            <button class="os-tab active" data-os="all" type="button">전체 보기</button>
+            <button class="os-tab" data-os="win" type="button">🪟 Windows</button>
+            <button class="os-tab" data-os="lin" type="button">🐧 Linux / macOS</button>
+          </div>
+        </div>
+
+        <div class="install-grid" id="install-grid">
+          <!-- WINDOWS CARD -->
+          <div class="glass-card interactive" data-os-card="win">
+            <div class="os-header">
+              <div class="os-title">🪟 Windows (PowerShell / CMD)</div>
+              <span class="os-tag">curl.exe · Git · Node 20+</span>
+            </div>
+
+            <div class="cmd-item">
+              <div class="cmd-meta">
+                <div class="cmd-label"><span class="cmd-badge">CURL</span>Git 없이 curl로 통째로 받아 압축 해제 (CMD / PowerShell)</div>
+                <button class="copy-btn" data-copy="curl.exe -L https://github.com/kyungwonchai/blueprint-hub/archive/refs/heads/master.zip -o blueprint-hub.zip &amp;&amp; tar -xf blueprint-hub.zip &amp;&amp; cd blueprint-hub-master &amp;&amp; npm install &amp;&amp; npm run build &amp;&amp; npm start">📋 복사</button>
+              </div>
+              <pre class="cmd-box">curl.exe -L https://github.com/kyungwonchai/blueprint-hub/archive/refs/heads/master.zip -o blueprint-hub.zip &amp;&amp; tar -xf blueprint-hub.zip &amp;&amp; cd blueprint-hub-master &amp;&amp; npm install &amp;&amp; npm run build &amp;&amp; npm start</pre>
+            </div>
+
+            <div class="cmd-item">
+              <div class="cmd-meta">
+                <div class="cmd-label"><span class="cmd-badge">POWERSHELL</span>PowerShell 전용 curl + Expand-Archive 내려받기</div>
+                <button class="copy-btn" data-copy="curl.exe -L &quot;https://github.com/kyungwonchai/blueprint-hub/archive/refs/heads/master.zip&quot; -o blueprint-hub.zip; Expand-Archive -Path blueprint-hub.zip -DestinationPath . -Force; cd blueprint-hub-master; npm install; npm run build; npm start">📋 복사</button>
+              </div>
+              <pre class="cmd-box">curl.exe -L "https://github.com/kyungwonchai/blueprint-hub/archive/refs/heads/master.zip" -o blueprint-hub.zip; Expand-Archive -Path blueprint-hub.zip -DestinationPath . -Force; cd blueprint-hub-master; npm install; npm run build; npm start</pre>
+            </div>
+
+            <div class="cmd-item">
+              <div class="cmd-meta">
+                <div class="cmd-label"><span class="cmd-badge">GIT CLONE</span>Git 사용자 — 클론부터 실행까지 원라이너 (PowerShell)</div>
+                <button class="copy-btn" data-copy="git clone https://github.com/kyungwonchai/blueprint-hub.git; cd blueprint-hub; npm install; npm run build; npm start">📋 복사</button>
+              </div>
+              <pre class="cmd-box">git clone https://github.com/kyungwonchai/blueprint-hub.git; cd blueprint-hub; npm install; npm run build; npm start</pre>
+            </div>
+
+            <div class="cmd-item">
+              <div class="cmd-meta">
+                <div class="cmd-label"><span class="cmd-badge">GIT PULL</span>이미 받은 폴더 최신 업데이트</div>
+                <button class="copy-btn" data-copy="cd blueprint-hub; git pull origin master; npm install; npm run build; npm start">📋 복사</button>
+              </div>
+              <pre class="cmd-box">cd blueprint-hub; git pull origin master; npm install; npm run build; npm start</pre>
+            </div>
+          </div>
+
+          <!-- LINUX / MACOS CARD -->
+          <div class="glass-card interactive" data-os-card="lin">
+            <div class="os-header">
+              <div class="os-title">🐧 Linux / macOS (Bash / Zsh)</div>
+              <span class="os-tag">curl · Git · SSH · Node 20+</span>
+            </div>
+
+            <div class="cmd-item">
+              <div class="cmd-meta">
+                <div class="cmd-label"><span class="cmd-badge">CURL</span>Git 없이 curl로 통째로 내려받아 즉시 실행</div>
+                <button class="copy-btn" data-copy="curl -L https://github.com/kyungwonchai/blueprint-hub/archive/refs/heads/master.zip -o blueprint-hub.zip &amp;&amp; unzip -o blueprint-hub.zip &amp;&amp; cd blueprint-hub-master &amp;&amp; npm install &amp;&amp; npm run build &amp;&amp; npm start">📋 복사</button>
+              </div>
+              <pre class="cmd-box">curl -L https://github.com/kyungwonchai/blueprint-hub/archive/refs/heads/master.zip -o blueprint-hub.zip &amp;&amp; unzip -o blueprint-hub.zip &amp;&amp; cd blueprint-hub-master &amp;&amp; npm install &amp;&amp; npm run build &amp;&amp; npm start</pre>
+            </div>
+
+            <div class="cmd-item">
+              <div class="cmd-meta">
+                <div class="cmd-label"><span class="cmd-badge">GIT HTTPS</span>Git 사용자 — HTTPS 원클릭 클론 &amp; 실행</div>
+                <button class="copy-btn" data-copy="git clone https://github.com/kyungwonchai/blueprint-hub.git &amp;&amp; cd blueprint-hub &amp;&amp; npm install &amp;&amp; npm run build &amp;&amp; npm start">📋 복사</button>
+              </div>
+              <pre class="cmd-box">git clone https://github.com/kyungwonchai/blueprint-hub.git &amp;&amp; cd blueprint-hub &amp;&amp; npm install &amp;&amp; npm run build &amp;&amp; npm start</pre>
+            </div>
+
+            <div class="cmd-item">
+              <div class="cmd-meta">
+                <div class="cmd-label"><span class="cmd-badge">GIT SSH</span>Git SSH 키 사용자 — 클론 + 백그라운드 데몬 실행</div>
+                <button class="copy-btn" data-copy="git clone git@github.com:kyungwonchai/blueprint-hub.git &amp;&amp; cd blueprint-hub &amp;&amp; npm install &amp;&amp; npm run build &amp;&amp; ./manage.sh restart">📋 복사</button>
+              </div>
+              <pre class="cmd-box">git clone git@github.com:kyungwonchai/blueprint-hub.git &amp;&amp; cd blueprint-hub &amp;&amp; npm install &amp;&amp; npm run build &amp;&amp; ./manage.sh restart</pre>
+            </div>
+
+            <div class="cmd-item">
+              <div class="cmd-meta">
+                <div class="cmd-label"><span class="cmd-badge">GIT PULL</span>최신 커밋 동기화 &amp; 재빌드</div>
+                <button class="copy-btn" data-copy="cd blueprint-hub &amp;&amp; git pull origin master &amp;&amp; npm install &amp;&amp; npm run build &amp;&amp; ./manage.sh restart">📋 복사</button>
+              </div>
+              <pre class="cmd-box">cd blueprint-hub &amp;&amp; git pull origin master &amp;&amp; npm install &amp;&amp; npm run build &amp;&amp; ./manage.sh restart</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BENTO FEATURE SHOWCASE -->
+      <section class="block">
+        <div class="sec-head">
+          <div>
+            <div class="sec-eyebrow">ARCHITECTURE · WHAT'S INSIDE</div>
+            <h2 class="sec-title">2026 플래그십 핵심 기능</h2>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <div class="glass-card bento-card interactive">
+            <div class="bento-icon">🧊</div>
+            <h3>WebGL2 3D &amp; 셰이더 랩</h3>
+            <p>외부 엔진 없이 브라우저 GPU로 직접 구동되는 블랙홀 중력 렌징, SDF 리퀴드 메탈볼, 3D 가우시안 스플랫 모핑, 3D 스마트팹 디지털 트윈, VisionOS 공간 카드.</p>
+            <div class="chip-row">
+              <span class="mini-chip">WebGL2 GLSL</span>
+              <span class="mini-chip">Raymarching</span>
+              <span class="mini-chip">3DGS</span>
+              <span class="mini-chip">R3F Export</span>
+            </div>
+          </div>
+
+          <div class="glass-card bento-card interactive">
+            <div class="bento-icon">🎨</div>
+            <h3>40종 화이트·다크 라이브 테마</h3>
+            <p>Apple Porcelain, Stripe Alabaster, Toss Clean Sky 등 20종 화이트 톤과 Artlist, Linear 등 20종 다크 톤을 WCAG 명도 보정과 함께 앱 전체에 실시간 적용.</p>
+            <div class="chip-row">
+              <span class="mini-chip">20 White</span>
+              <span class="mini-chip">20 Dark</span>
+              <span class="mini-chip">WCAG AAA</span>
+              <span class="mini-chip">Tailwind v4</span>
+            </div>
+          </div>
+
+          <div class="glass-card bento-card interactive">
+            <div class="bento-icon">🛠️</div>
+            <h3>16종 디자인 스튜디오 PRO</h3>
+            <p>Liquid Glass 2026 굴절 빌더, Spring 물리 CSS <code>linear()</code> 이징 랩, OKLCH P3 팔레트, 3D 홀로그래픽 카드, MCP Agentic UI 카드까지 실시간 코드 추출.</p>
+            <div class="chip-row">
+              <span class="mini-chip">Liquid Glass</span>
+              <span class="mini-chip">OKLCH P3</span>
+              <span class="mini-chip">Spring CSS</span>
+              <span class="mini-chip">MCP UI</span>
+            </div>
+          </div>
+
+          <div class="glass-card bento-card interactive">
+            <div class="bento-icon">🌌</div>
+            <h3>20종 라이브 웹기술 전시장</h3>
+            <p>나비에-스토크스 유체, WebGPU Boids AI 군집, 파티클 타이포그래피, Wi-Fi 전파 간섭, WebLLM 온디바이스 AI 추론을 60FPS 내장 엔진으로 체험.</p>
+            <div class="chip-row">
+              <span class="mini-chip">Navier-Stokes</span>
+              <span class="mini-chip">WebGPU Boids</span>
+              <span class="mini-chip">WebLLM</span>
+            </div>
+          </div>
+
+          <div class="glass-card bento-card interactive">
+            <div class="bento-icon">⚡</div>
+            <h3>2026 스택랩 &amp; 스토리지 가이드</h3>
+            <p>React 19, R3F v9, Bun+Hono, MCP+AI SDK v4, ElectricSQL Local-First, Turso Edge SQLite, OPFS, Qdrant Hybrid RAG까지 29종 스택 비교 및 원클릭 조합 추천.</p>
+            <div class="chip-row">
+              <span class="mini-chip">19 Stacks</span>
+              <span class="mini-chip">10 DB Guides</span>
+              <span class="mini-chip">AI Prompts</span>
+            </div>
+          </div>
+
+          <div class="glass-card bento-card interactive">
+            <div class="bento-icon">✨</div>
+            <h3>⌘K 커맨드 팔레트 &amp; 칠판 청사진</h3>
+            <p>어디서든 Cmd/Ctrl+K로 즉시 점프하고, 140+ 컴포넌트를 포스트잇 칠판 캔버스에 자유 배치해 AI 에이전트(AGY/Claude/Gemini/GPT-5)용 완벽한 프롬프트로 발행.</p>
+            <div class="chip-row">
+              <span class="mini-chip">Cmd+K</span>
+              <span class="mini-chip">S24U Mobile</span>
+              <span class="mini-chip">Book3 16:10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WHITE & DARK THEME PALETTE SAMPLE STRIP -->
+      <section class="block" style="padding-top:16px">
+        <div class="glass-card interactive">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div>
+              <div class="sec-eyebrow">CURATED COLOR PALETTES</div>
+              <h3 style="font-size:20px;font-weight:900">화이트 포슬린 &amp; 다크 옵시디언 대표 팔레트 미리보기</h3>
+            </div>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">실행 후 http://localhost:10194/blueprint-hub/ 접속</span>
+          </div>
+          <div class="swatch-strip">
+            <div class="swatch-pill" style="background:#ffffff;color:#1d1d1f"><span class="swatch-dot" style="background:#0071e3"></span>Apple Porcelain</div>
+            <div class="swatch-pill" style="background:#f6f9fc;color:#0a2540"><span class="swatch-dot" style="background:#635bff"></span>Stripe Alabaster</div>
+            <div class="swatch-pill" style="background:#f2f4f6;color:#191f28"><span class="swatch-dot" style="background:#3182f6"></span>Toss Clean Sky</div>
+            <div class="swatch-pill" style="background:#fbfaf7;color:#1f2328"><span class="swatch-dot" style="background:#d97706"></span>Notion Paper</div>
+            <div class="swatch-pill" style="background:#f4f2ed;color:#18181b"><span class="swatch-dot" style="background:#e11d48"></span>Swiss Bauhaus</div>
+            <div class="swatch-pill" style="background:#faf8f4;color:#1c1f24"><span class="swatch-dot" style="background:#0369a1"></span>Seoul Hanji</div>
+            <div class="swatch-pill" style="background:#09090b;color:#f8fafc"><span class="swatch-dot" style="background:#ffea00"></span>Artlist Gold</div>
+            <div class="swatch-pill" style="background:#06070c;color:#f8fafc"><span class="swatch-dot" style="background:#6366f1"></span>Linear Midnight</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <strong>BlueprintHub 2026</strong> · Built with React 19, TypeScript, Tailwind CSS v4 &amp; Native WebGL2 Navier-Stokes Fluid Engine ·
+        <a href="https://github.com/kyungwonchai/blueprint-hub" target="_blank" rel="noreferrer">GitHub Repository</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       REAL GPU WebGL2 EULERIAN NAVIER-STOKES FLUID DYNAMICS ENGINE
+       (Ping-Pong FBO: Advection · Curl · Vorticity · Divergence · Pressure · Splat)
+       ======================================================================== -->
+  <script>
+  (() => {
+    const canvas = document.getElementById('fluid-canvas');
+    const fpsBadge = document.getElementById('fps-badge');
+    let currentPalette = 'cyber';
+    let isLightTheme = false;
+
+    const PALETTES = {
+      cyber: [
+        [0.54, 0.36, 0.96],
+        [0.02, 0.71, 0.83],
+        [0.92, 0.28, 0.60],
+        [0.39, 0.40, 0.95]
+      ],
+      gold: [
+        [1.00, 0.85, 0.05],
+        [0.96, 0.62, 0.04],
+        [0.98, 0.45, 0.09],
+        [0.85, 0.95, 0.20]
+      ],
+      aurora: [
+        [0.06, 0.78, 0.56],
+        [0.02, 0.72, 0.88],
+        [0.66, 0.33, 0.97],
+        [0.20, 0.92, 0.72]
+      ],
+      porcelain: [
+        [0.00, 0.44, 0.89],
+        [0.39, 0.36, 1.00],
+        [0.86, 0.15, 0.47],
+        [0.03, 0.57, 0.70]
+      ]
+    };
+
+    function pickColor(t) {
+      const p = PALETTES[currentPalette] || PALETTES.cyber;
+      const idx = Math.floor(Math.abs(t) * 1.4) % p.length;
+      const next = (idx + 1) % p.length;
+      const f = (Math.abs(t) * 1.4) % 1;
+      const mult = isLightTheme ? 0.52 : 0.72;
+      return [
+        (p[idx][0] * (1 - f) + p[next][0] * f) * mult,
+        (p[idx][1] * (1 - f) + p[next][1] * f) * mult,
+        (p[idx][2] * (1 - f) + p[next][2] * f) * mult
+      ];
+    }
+
+    // Attempt WebGL2 Navier-Stokes GPU Fluid
+    const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
+    const extColorBuf = gl && gl.getExtension('EXT_color_buffer_float');
+    const extLinear = gl && gl.getExtension('OES_texture_float_linear');
+
+    if (gl && extColorBuf) {
+      const SIM_RES = 160;
+      const DYE_RES = 768;
+      const FILTER = extLinear ? gl.LINEAR : gl.NEAREST;
+
+      function compile(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          console.warn(gl.getShaderInfoLog(s));
+        }
+        return s;
+      }
+
+      const baseVert = `#version 300 es
+      in vec2 aPos;
+      out vec2 vUv;
+      out vec2 vL; out vec2 vR; out vec2 vT; out vec2 vB;
+      uniform vec2 texelSize;
+      void main() {
+        vUv = aPos * 0.5 + 0.5;
+        vL = vUv - vec2(texelSize.x, 0.0);
+        vR = vUv + vec2(texelSize.x, 0.0);
+        vT = vUv + vec2(0.0, texelSize.y);
+        vB = vUv - vec2(0.0, texelSize.y);
+        gl_Position = vec4(aPos, 0.0, 1.0);
+      }`;
+
+      function makeProg(fragSrc) {
+        const p = gl.createProgram();
+        gl.attachShader(p, compile(gl.VERTEX_SHADER, baseVert));
+        gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fragSrc));
+        gl.linkProgram(p);
+        const uniforms = {};
+        const count = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+        for (let i = 0; i < count; i++) {
+          const name = gl.getActiveUniform(p, i).name;
+          uniforms[name] = gl.getUniformLocation(p, name);
+        }
+        return { prog: p, u: uniforms };
+      }
+
+      const splatProg = makeProg(`#version 300 es
+      precision highp float;
+      in vec2 vUv;
+      uniform sampler2D uTarget;
+      uniform float aspectRatio;
+      uniform vec3 color;
+      uniform vec2 point;
+      uniform float radius;
+      out vec4 fragColor;
+      void main() {
+        vec2 p = vUv - point;
+        p.x *= aspectRatio;
+        vec3 splat = exp(-dot(p, p) / radius) * color;
+        vec3 base = texture(uTarget, vUv).xyz;
+        fragColor = vec4(base + splat, 1.0);
+      }`);
+
+      const advectProg = makeProg(`#version 300 es
+      precision highp float;
+      in vec2 vUv;
+      uniform sampler2D uVelocity;
+      uniform sampler2D uSource;
+      uniform vec2 texelSize;
+      uniform float dt;
+      uniform float dissipation;
+      out vec4 fragColor;
+      void main() {
+        vec2 coord = vUv - dt * texture(uVelocity, vUv).xy * texelSize;
+        vec4 result = texture(uSource, coord);
+        float decay = 1.0 + dissipation * dt;
+        fragColor = result / decay;
+      }`);
+
+      const divergenceProg = makeProg(`#version 300 es
+      precision highp float;
+      in vec2 vUv; in vec2 vL; in vec2 vR; in vec2 vT; in vec2 vB;
+      uniform sampler2D uVelocity;
+      out vec4 fragColor;
+      void main() {
+        float L = texture(uVelocity, vL).x;
+        float R = texture(uVelocity, vR).x;
+        float T = texture(uVelocity, vT).y;
+        float B = texture(uVelocity, vB).y;
+        vec2 C = texture(uVelocity, vUv).xy;
+        if (vL.x < 0.0) L = -C.x;
+        if (vR.x > 1.0) R = -C.x;
+        if (vT.y > 1.0) T = -C.y;
+        if (vB.y < 0.0) B = -C.y;
+        fragColor = vec4(0.5 * (R - L + T - B), 0.0, 0.0, 1.0);
+      }`);
+
+      const curlProg = makeProg(`#version 300 es
+      precision highp float;
+      in vec2 vL; in vec2 vR; in vec2 vT; in vec2 vB;
+      uniform sampler2D uVelocity;
+      out vec4 fragColor;
+      void main() {
+        float L = texture(uVelocity, vL).y;
+        float R = texture(uVelocity, vR).y;
+        float T = texture(uVelocity, vT).x;
+        float B = texture(uVelocity, vB).x;
+        fragColor = vec4(0.5 * (R - L - T + B), 0.0, 0.0, 1.0);
+      }`);
+
+      const vorticityProg = makeProg(`#version 300 es
+      precision highp float;
+      in vec2 vUv; in vec2 vL; in vec2 vR; in vec2 vT; in vec2 vB;
+      uniform sampler2D uVelocity;
+      uniform sampler2D uCurl;
+      uniform float curl;
+      uniform float dt;
+      out vec4 fragColor;
+      void main() {
+        float L = texture(uCurl, vL).x;
+        float R = texture(uCurl, vR).x;
+        float T = texture(uCurl, vT).x;
+        float B = texture(uCurl, vB).x;
+        float C = texture(uCurl, vUv).x;
+        vec2 force = 0.5 * vec2(abs(T) - abs(B), abs(R) - abs(L));
+        force /= length(force) + 0.0001;
+        force *= curl * C;
+        force.y *= -1.0;
+        vec2 vel = texture(uVelocity, vUv).xy + force * dt;
+        vel = clamp(vel, -1000.0, 1000.0);
+        fragColor = vec4(vel, 0.0, 1.0);
+      }`);
+
+      const pressureProg = makeProg(`#version 300 es
+      precision highp float;
+      in vec2 vUv; in vec2 vL; in vec2 vR; in vec2 vT; in vec2 vB;
+      uniform sampler2D uPressure;
+      uniform sampler2D uDivergence;
+      out vec4 fragColor;
+      void main() {
+        float L = texture(uPressure, vL).x;
+        float R = texture(uPressure, vR).x;
+        float T = texture(uPressure, vT).x;
+        float B = texture(uPressure, vB).x;
+        float div = texture(uDivergence, vUv).x;
+        fragColor = vec4((L + R + B + T - div) * 0.25, 0.0, 0.0, 1.0);
+      }`);
+
+      const gradSubProg = makeProg(`#version 300 es
+      precision highp float;
+      in vec2 vUv; in vec2 vL; in vec2 vR; in vec2 vT; in vec2 vB;
+      uniform sampler2D uPressure;
+      uniform sampler2D uVelocity;
+      out vec4 fragColor;
+      void main() {
+        float L = texture(uPressure, vL).x;
+        float R = texture(uPressure, vR).x;
+        float T = texture(uPressure, vT).x;
+        float B = texture(uPressure, vB).x;
+        vec2 vel = texture(uVelocity, vUv).xy - vec2(R - L, T - B);
+        fragColor = vec4(vel, 0.0, 1.0);
+      }`);
+
+      const clearProg = makeProg(`#version 300 es
+      precision highp float;
+      in vec2 vUv;
+      uniform sampler2D uTexture;
+      uniform float value;
+      out vec4 fragColor;
+      void main() { fragColor = value * texture(uTexture, vUv); }`);
+
+      const displayProg = makeProg(`#version 300 es
+      precision highp float;
+      in vec2 vUv; in vec2 vL; in vec2 vR; in vec2 vT; in vec2 vB;
+      uniform sampler2D uTexture;
+      uniform float uLightMode;
+      out vec4 fragColor;
+      void main() {
+        vec3 c = texture(uTexture, vUv).rgb;
+        // Subtle 3D specular shading on fluid ridges
+        float dx = length(texture(uTexture, vR).rgb) - length(texture(uTexture, vL).rgb);
+        float dy = length(texture(uTexture, vT).rgb) - length(texture(uTexture, vB).rgb);
+        vec3 n = normalize(vec3(dx, dy, 0.14));
+        float spec = clamp(dot(n, normalize(vec3(0.35, 0.45, 1.0))), 0.0, 1.0);
+        c *= (0.82 + 0.35 * spec);
+
+        if (uLightMode > 0.5) {
+          // Porcelain White Watercolor / Silk Ink Blending
+          vec3 paper = vec3(0.965, 0.973, 0.988);
+          float mag = clamp(length(c) * 0.92, 0.0, 0.85);
+          vec3 ink = c / (max(max(c.r, c.g), c.b) + 0.35);
+          vec3 outCol = mix(paper, mix(paper, ink, 0.72), mag);
+          fragColor = vec4(outCol, 1.0);
+        } else {
+          // Deep Obsidian Luminous Neon Fluid
+          vec3 base = vec3(0.02, 0.024, 0.043);
+          vec3 outCol = base + 1.0 - exp(-c * 1.25);
+          fragColor = vec4(outCol, 1.0);
+        }
+      }`);
+
+      const quad = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+      function blit(target) {
+        if (target == null) {
+          gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        } else {
+          gl.viewport(0, 0, target.w, target.h);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo);
+        }
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+
+      function createFBO(w, h, internalFmt, fmt, type) {
+        gl.activeTexture(gl.TEXTURE0);
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, FILTER);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, FILTER);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, internalFmt, w, h, 0, fmt, type, null);
+        const fbo = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+        gl.viewport(0, 0, w, h);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        return {
+          tex, fbo, w, h,
+          texelSizeX: 1 / w,
+          texelSizeY: 1 / h,
+          attach(id) { gl.activeTexture(gl.TEXTURE0 + id); gl.bindTexture(gl.TEXTURE_2D, tex); return id; }
+        };
+      }
+
+      function createDoubleFBO(w, h, internalFmt, fmt, type) {
+        let f1 = createFBO(w, h, internalFmt, fmt, type);
+        let f2 = createFBO(w, h, internalFmt, fmt, type);
+        return {
+          w, h, texelSizeX: 1 / w, texelSizeY: 1 / h,
+          get read() { return f1; },
+          get write() { return f2; },
+          swap() { const t = f1; f1 = f2; f2 = t; }
+        };
+      }
+
+      function getRes(base) {
+        const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+        return aspect >= 1 ? { w: Math.round(base * aspect), h: base } : { w: base, h: Math.round(base / aspect) };
+      }
+
+      const simR = getRes(SIM_RES);
+      const dyeR = getRes(DYE_RES);
+      let velocity = createDoubleFBO(simR.w, simR.h, gl.RG16F, gl.RG, gl.HALF_FLOAT);
+      let dye = createDoubleFBO(dyeR.w, dyeR.h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT);
+      let divergence = createFBO(simR.w, simR.h, gl.R16F, gl.RED, gl.HALF_FLOAT);
+      let curl = createFBO(simR.w, simR.h, gl.R16F, gl.RED, gl.HALF_FLOAT);
+      let pressure = createDoubleFBO(simR.w, simR.h, gl.R16F, gl.RED, gl.HALF_FLOAT);
+
+      function bindAttrib(p) {
+        const loc = gl.getAttribLocation(p.prog, 'aPos');
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      }
+
+      function splat(x, y, dx, dy, color, rad = 0.0024) {
+        gl.useProgram(splatProg.prog);
+        bindAttrib(splatProg);
+        gl.uniform1i(splatProg.u.uTarget, velocity.read.attach(0));
+        gl.uniform1f(splatProg.u.aspectRatio, canvas.width / Math.max(1, canvas.height));
+        gl.uniform2f(splatProg.u.point, x, y);
+        gl.uniform3f(splatProg.u.color, dx, dy, 0.0);
+        gl.uniform1f(splatProg.u.radius, rad);
+        blit(velocity.write);
+        velocity.swap();
+
+        gl.uniform1i(splatProg.u.uTarget, dye.read.attach(0));
+        gl.uniform3f(splatProg.u.color, color[0], color[1], color[2]);
+        gl.uniform1f(splatProg.u.radius, rad * 1.45);
+        blit(dye.write);
+        dye.swap();
+      }
+
+      function burstSwirls(count = 7) {
+        for (let i = 0; i < count; i++) {
+          const ang = (i / count) * Math.PI * 2 + Math.random() * 0.5;
+          const cx = 0.5 + Math.cos(ang) * 0.14;
+          const cy = 0.52 + Math.sin(ang) * 0.14;
+          const force = 520 + Math.random() * 320;
+          splat(cx, cy, Math.cos(ang + 1.1) * force, Math.sin(ang + 1.1) * force, pickColor(i * 0.7 + performance.now() * 0.001), 0.0034);
+        }
+      }
+
+      // Pointer tracking across entire viewport
+      let lastX = 0.5, lastY = 0.5, hasMoved = false, colorClock = 0;
+      function onPointer(clientX, clientY) {
+        const nx = clientX / Math.max(1, window.innerWidth);
+        const ny = 1.0 - clientY / Math.max(1, window.innerHeight);
+        if (!hasMoved) { lastX = nx; lastY = ny; hasMoved = true; return; }
+        const dx = (nx - lastX) * 5800;
+        const dy = (ny - lastY) * 5800;
+        lastX = nx; lastY = ny;
+        if (Math.hypot(dx, dy) > 1.5) {
+          colorClock += 0.04;
+          splat(nx, ny, Math.max(-1200, Math.min(1200, dx)), Math.max(-1200, Math.min(1200, dy)), pickColor(colorClock), 0.0022);
+        }
+      }
+
+      window.addEventListener('pointermove', (e) => onPointer(e.clientX, e.clientY), { passive: true });
+      window.addEventListener('pointerdown', (e) => {
+        const nx = e.clientX / Math.max(1, window.innerWidth);
+        const ny = 1.0 - e.clientY / Math.max(1, window.innerHeight);
+        lastX = nx; lastY = ny; hasMoved = true;
+        const a = Math.random() * Math.PI * 2;
+        splat(nx, ny, Math.cos(a) * 650, Math.sin(a) * 650, pickColor(colorClock + 1.3), 0.0038);
+      }, { passive: true });
+
+      document.getElementById('burst-btn').addEventListener('click', () => burstSwirls(9));
+
+      // Initial artistic swirl choreography
+      setTimeout(() => burstSwirls(6), 120);
+
+      let lastTime = performance.now(), frames = 0, fpsTs = lastTime, idleClock = 0;
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const w = Math.floor(window.innerWidth * dpr);
+        const h = Math.floor(window.innerHeight * dpr);
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w; canvas.height = h;
+        }
+      }
+
+      function step(now) {
+        resize();
+        const dt = Math.min((now - lastTime) / 1000, 0.0167);
+        lastTime = now;
+        idleClock += dt;
+
+        // Gentle autonomous ambient current so fluid stays alive even while reading
+        if (Math.sin(idleClock * 2.1) > 0.96) {
+          const ax = 0.5 + Math.cos(idleClock * 0.65) * 0.32;
+          const ay = 0.52 + Math.sin(idleClock * 0.85) * 0.25;
+          splat(ax, ay, -Math.sin(idleClock * 0.65) * 320, Math.cos(idleClock * 0.85) * 320, pickColor(idleClock * 0.35), 0.0026);
+        }
+
+        // 1. Curl
+        gl.useProgram(curlProg.prog); bindAttrib(curlProg);
+        gl.uniform2f(curlProg.u.texelSize, velocity.texelSizeX, velocity.texelSizeY);
+        gl.uniform1i(curlProg.u.uVelocity, velocity.read.attach(0));
+        blit(curl);
+
+        // 2. Vorticity confinement (silky swirling eddies)
+        gl.useProgram(vorticityProg.prog); bindAttrib(vorticityProg);
+        gl.uniform2f(vorticityProg.u.texelSize, velocity.texelSizeX, velocity.texelSizeY);
+        gl.uniform1i(vorticityProg.u.uVelocity, velocity.read.attach(0));
+        gl.uniform1i(vorticityProg.u.uCurl, curl.attach(1));
+        gl.uniform1f(vorticityProg.u.curl, 32.0);
+        gl.uniform1f(vorticityProg.u.dt, dt);
+        blit(velocity.write); velocity.swap();
+
+        // 3. Divergence
+        gl.useProgram(divergenceProg.prog); bindAttrib(divergenceProg);
+        gl.uniform2f(divergenceProg.u.texelSize, velocity.texelSizeX, velocity.texelSizeY);
+        gl.uniform1i(divergenceProg.u.uVelocity, velocity.read.attach(0));
+        blit(divergence);
+
+        // 4. Pressure Jacobi Solver
+        gl.useProgram(clearProg.prog); bindAttrib(clearProg);
+        gl.uniform1i(clearProg.u.uTexture, pressure.read.attach(0));
+        gl.uniform1f(clearProg.u.value, 0.8);
+        blit(pressure.write); pressure.swap();
+
+        gl.useProgram(pressureProg.prog); bindAttrib(pressureProg);
+        gl.uniform2f(pressureProg.u.texelSize, velocity.texelSizeX, velocity.texelSizeY);
+        gl.uniform1i(pressureProg.u.uDivergence, divergence.attach(0));
+        for (let i = 0; i < 18; i++) {
+          gl.uniform1i(pressureProg.u.uPressure, pressure.read.attach(1));
+          blit(pressure.write); pressure.swap();
+        }
+
+        // 5. Gradient Subtract
+        gl.useProgram(gradSubProg.prog); bindAttrib(gradSubProg);
+        gl.uniform2f(gradSubProg.u.texelSize, velocity.texelSizeX, velocity.texelSizeY);
+        gl.uniform1i(gradSubProg.u.uPressure, pressure.read.attach(0));
+        gl.uniform1i(gradSubProg.u.uVelocity, velocity.read.attach(1));
+        blit(velocity.write); velocity.swap();
+
+        // 6. Advect Velocity & Dye
+        gl.useProgram(advectProg.prog); bindAttrib(advectProg);
+        gl.uniform2f(advectProg.u.texelSize, velocity.texelSizeX, velocity.texelSizeY);
+        gl.uniform1i(advectProg.u.uVelocity, velocity.read.attach(0));
+        gl.uniform1i(advectProg.u.uSource, velocity.read.attach(0));
+        gl.uniform1f(advectProg.u.dt, dt);
+        gl.uniform1f(advectProg.u.dissipation, 0.35);
+        blit(velocity.write); velocity.swap();
+
+        gl.uniform1i(advectProg.u.uVelocity, velocity.read.attach(0));
+        gl.uniform1i(advectProg.u.uSource, dye.read.attach(1));
+        gl.uniform1f(advectProg.u.dissipation, 0.62);
+        blit(dye.write); dye.swap();
+
+        // 7. Display
+        gl.useProgram(displayProg.prog); bindAttrib(displayProg);
+        gl.uniform2f(displayProg.u.texelSize, 1 / canvas.width, 1 / canvas.height);
+        gl.uniform1i(displayProg.u.uTexture, dye.read.attach(0));
+        gl.uniform1f(displayProg.u.uLightMode, isLightTheme ? 1.0 : 0.0);
+        blit(null);
+
+        frames++;
+        if (now - fpsTs > 600) {
+          fpsBadge.textContent = `WebGL2 NAVIER-STOKES · ${Math.round((frames * 1000) / (now - fpsTs))} FPS`;
+          frames = 0; fpsTs = now;
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    } else {
+      // Graceful Canvas 2D Fluid Ribbon Fallback
+      const ctx = canvas.getContext('2d');
+      const pts = Array.from({ length: 220 }, (_, i) => ({
+        x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+        vx: 0, vy: 0, hue: (i * 1.6) % 360
+      }));
+      let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+      window.addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
+      function draw2D() {
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        ctx.fillStyle = isLightTheme ? 'rgba(246,248,252,0.18)' : 'rgba(5,6,11,0.16)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        for (const p of pts) {
+          const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy) + 1;
+          if (d < 220) { p.vx += (-dy / d) * 1.4; p.vy += (dx / d) * 1.4; }
+          p.vx *= 0.96; p.vy *= 0.96;
+          p.x = (p.x + p.vx + canvas.width) % canvas.width;
+          p.y = (p.y + p.vy + canvas.height) % canvas.height;
+          ctx.fillStyle = `hsla(${p.hue}, 90%, 60%, 0.45)`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+        }
+        requestAnimationFrame(draw2D);
+      }
+      fpsBadge.textContent = 'CANVAS FLUID · 60 FPS';
+      draw2D();
+    }
+
+    // Palette Switcher
+    document.querySelectorAll('.palette-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.palette-chip').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentPalette = btn.dataset.palette;
+        document.getElementById('burst-btn').click();
+      });
+    });
+
+    // White / Dark Theme Toggle
+    const themeBtn = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    const themeLabel = document.getElementById('theme-label');
+    themeBtn.addEventListener('click', () => {
+      isLightTheme = !isLightTheme;
+      document.documentElement.classList.toggle('light', isLightTheme);
+      document.documentElement.classList.toggle('dark', !isLightTheme);
+      themeIcon.textContent = isLightTheme ? '🌙' : '☀️';
+      themeLabel.textContent = isLightTheme ? '다크 모드' : '화이트 모드';
+      if (isLightTheme) currentPalette = 'porcelain';
+      else if (currentPalette === 'porcelain') currentPalette = 'cyber';
+      document.getElementById('burst-btn').click();
+    });
+
+    // OS Install Filter Tabs
+    document.querySelectorAll('.os-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.os-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        const mode = tab.dataset.os;
+        const grid = document.getElementById('install-grid');
+        grid.style.gridTemplateColumns = mode === 'all' ? '' : '1fr';
+        document.querySelectorAll('[data-os-card]').forEach((card) => {
+          card.style.display = (mode === 'all' || card.dataset.osCard === mode) ? 'block' : 'none';
+        });
+      });
+    });
+
+    // 1-Click Command Copy Buttons
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const text = btn.dataset.copy;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); document.body.removeChild(ta);
+        }
+        const orig = btn.textContent;
+        btn.textContent = '✓ 복사됨!';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1800);
+      });
+    });
+  })();
+  </script>
+</body>
+</html>
